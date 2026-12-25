@@ -22,25 +22,28 @@ const storage = {
     if (error) return { ok: false, error: error.message, data: null };
     return { ok: true, data: (data || []).map(mapRow) };
   },
+  lastError: "",
   save: async (players) => {
+    storage.lastError = "";
     const rows = players.map(p => ({
       id: p.id, first_name: p.firstName, last_name: p.lastName,
       present: p.present, shooting: p.shooting, speed: p.speed,
       playmaking: p.playmaking, rating: p.rating, position: p.position,
       height: normHeight(p.height),
     }));
-    // delete players that were removed locally
-    const { data: existing, error: e1 } = await supabase.from("players").select("id");
-    if (e1) return false;
+    // 1) write current players first, so a failure never deletes anything
+    if (rows.length) {
+      const { error: e1 } = await supabase.from("players").upsert(rows);
+      if (e1) { storage.lastError = e1.message; return false; }
+    }
+    // 2) then delete players that were removed locally
+    const { data: existing, error: e2 } = await supabase.from("players").select("id");
+    if (e2) { storage.lastError = e2.message; return false; }
     const keep = new Set(players.map(p => p.id));
     const toDelete = existing.map(r => r.id).filter(id => !keep.has(id));
     if (toDelete.length) {
-      const { error: e2 } = await supabase.from("players").delete().in("id", toDelete);
-      if (e2) return false;
-    }
-    if (rows.length) {
-      const { error: e3 } = await supabase.from("players").upsert(rows);
-      if (e3) return false;
+      const { error: e3 } = await supabase.from("players").delete().in("id", toDelete);
+      if (e3) { storage.lastError = e3.message; return false; }
     }
     localStorage.setItem("bball_il_ts", new Date().toISOString());
     return true;
@@ -376,7 +379,7 @@ function Main() {
       saving.current = false;
       setStatus(ok ? "ok" : "error");
       if (ok) { dirty.current = false; setLastSaved(new Date().toISOString()); setErrorMsg(e => e.startsWith("השמירה") ? "" : e); }
-      else setErrorMsg("השמירה נכשלה - בדוק חיבור ולחץ סנכרן");
+      else setErrorMsg("השמירה נכשלה (" + storage.lastError + ") - בדוק חיבור ולחץ סנכרן");
     }, 1000);
     return () => clearTimeout(timer);
   }, [players]);

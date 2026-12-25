@@ -46,7 +46,36 @@ const storage = {
     return true;
   },
   lastSaved: () => localStorage.getItem("bball_il_ts"),
+  listSplits: async () => {
+    const { data, error } = await supabase.from("saved_splits").select("*").order("created_at", { ascending: false });
+    return error ? null : data;
+  },
+  addSplit: async (name, mode, label, options) => {
+    const { error } = await supabase.from("saved_splits").insert({ id: Date.now(), name, mode, label, data: options });
+    return !error;
+  },
+  deleteSplit: async id => {
+    const { error } = await supabase.from("saved_splits").delete().eq("id", id);
+    return !error;
+  },
 };
+
+// plain-text version of a split, for sharing
+function splitToText(options, mode, label) {
+  const nm = p => p.firstName + " " + p.lastName;
+  const lines = ["*" + label + "*"];
+  if (mode === "levels") {
+    options.forEach((g, i) => { lines.push("", "*רמה " + (i + 1) + "*"); g.forEach(p => lines.push("• " + nm(p))); });
+  } else if (mode === "full") {
+    options.forEach((five, i) => { lines.push("", "*חמישייה " + (i + 1) + "*"); five.players.forEach(p => lines.push("• " + nm(p))); });
+  } else {
+    options.forEach((teams, oi) => {
+      lines.push("", "--- אפשרות " + (oi + 1) + " ---");
+      teams.forEach((t, ti) => { lines.push("*קבוצה " + (ti + 1) + "*"); t.players.forEach(p => lines.push("• " + nm(p))); });
+    });
+  }
+  return lines.join("\n");
+}
 
 const SEED = [
   { id:1,  position:3.0, firstName:"ליאור",  lastName:"איבניצקי", present:true, height:"חצי גבוה",  speed:7, shooting:6, playmaking:7, rating:7 },
@@ -321,7 +350,7 @@ function PlayerModal({ player, onClose, onSave }) {
   );
 }
 
-export default function App() {
+function Main({ onLogout }) {
   const [players, setPlayers] = useState(SEED);
   const [loading, setLoading] = useState(true);
 
@@ -367,15 +396,24 @@ export default function App() {
   const [lastSaved, setLastSaved] = useState(storage.lastSaved());
   const [syncMsg, setSyncMsg] = useState("");
   const skipNext = useRef(false);
+  const [status, setStatus] = useState("");            // "", pending, saving, ok, error
+  const [undo, setUndo] = useState(null);              // { player, timer }
+  const [splits, setSplits] = useState([]);
+  const [splitMsg, setSplitMsg] = useState("");
+  const fileRef = useRef(null);
+
+  const loadSplits = useCallback(async () => { const d = await storage.listSplits(); if (d) setSplits(d); }, []);
+  useEffect(() => { loadSplits(); }, [loadSplits]);
 
   useEffect(() => {
     if (skipNext.current) { skipNext.current = false; return; }
     if (!loadedOk.current) return;
-    dirty.current = true;
+    dirty.current = true; setStatus("pending");
     const timer = setTimeout(async () => {
-      saving.current = true;
+      saving.current = true; setStatus("saving");
       const ok = await storage.save(players);
       saving.current = false;
+      setStatus(ok ? "ok" : "error");
       if (ok) { dirty.current = false; setLastSaved(new Date().toISOString()); setErrorMsg(e => e.startsWith("השמירה") ? "" : e); }
       else setErrorMsg("השמירה נכשלה - בדוק חיבור ולחץ סנכרן");
     }, 1000);
@@ -385,9 +423,10 @@ export default function App() {
   const handleSync = useCallback(async () => {
     if (!loadedOk.current) { setSyncMsg("אין חיבור"); setTimeout(() => setSyncMsg(""), 2500); return; }
     setSyncMsg("שומר...");
-    saving.current = true;
+    saving.current = true; setStatus("saving");
     const ok = await storage.save(players);
     saving.current = false;
+    setStatus(ok ? "ok" : "error");
     if (ok) {
       dirty.current = false;
       setLastSaved(new Date().toISOString());
@@ -404,7 +443,60 @@ export default function App() {
 
   const handleAdd = form => { setPlayers(ps => [...ps, { ...form, id: Date.now(), present: true }]); setModal(null); };
   const handleEdit = form => { setPlayers(ps => ps.map(p => p.id === form.id ? form : p)); setModal(null); };
-  const handleDelete = id => { if (confirm("למחוק שחקן זה?")) setPlayers(ps => ps.filter(p => p.id !== id)); };
+  const handleDelete = id => {
+    const player = players.find(p => p.id === id);
+    if (!player) return;
+    setPlayers(ps => ps.filter(p => p.id !== id));
+    if (undo?.timer) clearTimeout(undo.timer);
+    const timer = setTimeout(() => setUndo(null), 8000);
+    setUndo({ player, timer });
+  };
+  const handleUndo = () => {
+    if (!undo) return;
+    clearTimeout(undo.timer);
+    setPlayers(ps => ps.some(p => p.id === undo.player.id) ? ps : [...ps, undo.player]);
+    setUndo(null);
+  };
+
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify({ app: "coachboard", exportedAt: new Date().toISOString(), players }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "coachboard-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const handleImport = async e => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      const list = Array.isArray(obj) ? obj : obj.players;
+      if (!Array.isArray(list) || !list.length || !list.every(p => p && p.id != null && typeof p.firstName === "string")) throw new Error("bad");
+      if (!confirm("לשחזר " + list.length + " שחקנים מהגיבוי? הרשימה הנוכחית תוחלף.")) return;
+      setPlayers(list.map(p => ({ ...p, height: normHeight(p.height) })));
+    } catch { setErrorMsg("קובץ הגיבוי אינו תקין."); }
+  };
+
+  const splitLabel = () => optionMode === "full" ? "כל הנבחרת - חמישיות"
+    : optionMode === "levels" ? (numLevels + " רמות") : (teamSize + "x" + teamSize + " - " + criteria);
+  const handleShare = () => {
+    window.open("https://wa.me/?text=" + encodeURIComponent(splitToText(options, optionMode, splitLabel())), "_blank");
+  };
+  const handleSaveSplit = async () => {
+    const name = prompt("שם לחלוקה (למשל: אימון יום ג'):", splitLabel() + " " + new Date().toLocaleDateString("he-IL"));
+    if (!name) return;
+    const ok = await storage.addSplit(name, optionMode, splitLabel(), options);
+    setSplitMsg(ok ? "החלוקה נשמרה" : "השמירה נכשלה (האם נוצרה הטבלה saved_splits?)");
+    setTimeout(() => setSplitMsg(""), 3000);
+    if (ok) loadSplits();
+  };
+  const handleLoadSplit = sp => { setOptions(sp.data); setOptionMode(sp.mode); setTab("teams"); };
+  const handleDeleteSplit = async sp => {
+    if (!confirm("למחוק את החלוקה השמורה \"" + sp.name + "\"?")) return;
+    if (await storage.deleteSplit(sp.id)) loadSplits();
+  };
 
 
   const handleGenerateLevels = () => {
@@ -456,7 +548,10 @@ export default function App() {
             </div>
             <div>
               <div className="text-sm font-black tracking-tight leading-none">מנהל קבוצות</div>
-              <div className="text-xs text-white/40 leading-none mt-0.5">{presentCount} נוכחים מתוך {players.length}</div>
+              <div className="text-xs text-white/40 leading-none mt-0.5">{presentCount} נוכחים מתוך {players.length}
+                {" · "}
+                {status === "saving" ? "שומר..." : status === "pending" ? "ממתין לשמירה" : status === "error" ? "לא מסונכרן!" : !loadedOk.current ? "אין חיבור" : "מסונכרן" + (lastSaved ? " " + fmtTime(lastSaved) : "")}
+              </div>
             </div>
           </div>
           <button onClick={handleSync} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/6 border border-white/10 text-xs font-semibold hover:bg-white/10 transition-all active:scale-95">
@@ -590,7 +685,12 @@ export default function App() {
               </div>
             ))}
 
-            {lastSaved && <div className="text-center text-xs text-white/20 pb-2">סונכרן בשעה {fmtTime(lastSaved)}</div>}
+            <div className="flex gap-2 pt-2">
+              <button onClick={handleExport} className="flex-1 py-2 rounded-xl border border-white/15 text-white/50 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">גיבוי לקובץ</button>
+              <button onClick={() => fileRef.current?.click()} className="flex-1 py-2 rounded-xl border border-white/15 text-white/50 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">שחזור מגיבוי</button>
+              <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImport} />
+            </div>
+            <button onClick={onLogout} className="w-full text-center text-xs text-white/25 hover:text-white/50 pb-2">התנתק</button>
           </div>
         )}
 
@@ -617,6 +717,11 @@ export default function App() {
                   </div>
                   <button onClick={() => setOptions(null)} className="text-xs text-white/25 hover:text-white/50 transition-colors">נקה</button>
                 </div>
+                <div className="flex gap-2">
+                  <button onClick={handleShare} className="flex-1 py-2 rounded-xl border border-green-500/30 text-green-400 text-xs font-bold hover:bg-green-500/10 transition-all active:scale-95">שתף בוואטסאפ</button>
+                  <button onClick={handleSaveSplit} className="flex-1 py-2 rounded-xl border border-white/15 text-white/60 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">שמור חלוקה</button>
+                </div>
+                {splitMsg && <div className="text-center text-xs text-white/50">{splitMsg}</div>}
 
                 {optionMode === "levels" ? (
                   <div className="space-y-3">
@@ -715,12 +820,79 @@ export default function App() {
                 )}
               </>
             )}
+
+            {splits.length > 0 && (
+              <div className="space-y-2 pt-2">
+                <div className="text-xs font-bold text-white/40 uppercase tracking-widest">חלוקות שמורות</div>
+                {splits.map(sp => (
+                  <div key={sp.id} className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2" style={{ background: "rgba(255,255,255,0.038)" }}>
+                    <button onClick={() => handleLoadSplit(sp)} className="flex-1 text-right min-w-0">
+                      <div className="text-sm font-bold truncate">{sp.name}</div>
+                      <div className="text-xs text-white/35">{sp.label}</div>
+                    </button>
+                    <button onClick={() => handleDeleteSplit(sp)} className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/35 hover:text-red-400 transition-all"><IcoTrash /></button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
+
+      {undo && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-xl border border-white/15 text-sm" style={{ background: "#181e2e" }}>
+          <span>{undo.player.firstName} {undo.player.lastName} נמחק</span>
+          <button onClick={handleUndo} className="font-bold text-orange-400">בטל</button>
+        </div>
+      )}
 
       {modal === "add" && <PlayerModal onClose={() => setModal(null)} onSave={handleAdd} />}
       {modal && modal !== "add" && <PlayerModal player={modal} onClose={() => setModal(null)} onSave={handleEdit} />}
     </div>
   );
+}
+
+
+export default function App() {
+  const [session, setSession] = useState(undefined); // undefined = checking
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session || null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, sess) => setSession(sess || null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const login = async e => {
+    e.preventDefault();
+    setBusy(true); setErr("");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setBusy(false);
+    if (error) setErr("אימייל או סיסמה שגויים");
+  };
+
+  if (session === undefined) {
+    return <div dir="rtl" className="min-h-screen flex items-center justify-center text-white/60 text-sm" style={{ background: "#0b0f1a" }}>טוען...</div>;
+  }
+  if (!session) {
+    return (
+      <div dir="rtl" className="min-h-screen flex items-center justify-center p-4 text-white" style={{ background: "linear-gradient(160deg,#0b0f1a 0%,#0f1825 55%,#0b1320 100%)", fontFamily: "system-ui, sans-serif" }}>
+        <form onSubmit={login} className="w-full max-w-sm rounded-2xl border border-white/10 p-6 space-y-4" style={{ background: "linear-gradient(145deg,#181e2e,#0f1520)" }}>
+          <div className="text-center text-lg font-black">מנהל קבוצות</div>
+          <input type="email" dir="ltr" autoComplete="username" placeholder="אימייל" value={email} onChange={e => setEmail(e.target.value)}
+            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70" />
+          <input type="password" dir="ltr" autoComplete="current-password" placeholder="סיסמה" value={password} onChange={e => setPassword(e.target.value)}
+            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70" />
+          {err && <div className="text-red-300 text-xs">{err}</div>}
+          <button disabled={busy || !email || !password} className="w-full py-2.5 rounded-xl bg-orange-500 text-white text-sm font-bold disabled:bg-white/10 disabled:text-white/30">
+            {busy ? "מתחבר..." : "כניסה"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+  return <Main onLogout={() => supabase.auth.signOut()} />;
 }

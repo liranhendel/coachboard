@@ -6,44 +6,63 @@ const supabase = createClient(
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0bW9zenB3Ynp5aXZjYWxpbGl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0NTA0ODIsImV4cCI6MjA5MzAyNjQ4Mn0._gMcVJFM6Qq63W71IzuflEn5u5BkDxi_9gUj1Jv79Lw"
 );
 
+const HEIGHTS = ["גבוה", "חצי גבוה", "נמוך"];
+const normHeight = h => HEIGHTS.includes(h) ? h : "חצי גבוה";
+const mapRow = r => ({
+  id: r.id, firstName: r.first_name, lastName: r.last_name,
+  present: r.present, shooting: r.shooting, speed: r.speed,
+  playmaking: r.playmaking, rating: r.rating, position: r.position,
+  height: normHeight(r.height),
+});
+
 const storage = {
+  // returns { ok, data } - ok=false means the server could not be reached (never fall back to defaults silently)
   load: async () => {
-    const { data, error } = await supabase.from("players").select("⚡");
-    if (error || !data || data.length === 0) return null;
-    return data.map(r => ({
-      id: r.id, firstName: r.first_name, lastName: r.last_name,
-      present: r.present, shooting: r.shooting, speed: r.speed,
-      playmaking: r.playmaking, rating: r.rating, position: r.position,
-    }));
+    const { data, error } = await supabase.from("players").select("*").order("id");
+    if (error) return { ok: false, error: error.message, data: null };
+    return { ok: true, data: (data || []).map(mapRow) };
   },
   save: async (players) => {
     const rows = players.map(p => ({
       id: p.id, first_name: p.firstName, last_name: p.lastName,
       present: p.present, shooting: p.shooting, speed: p.speed,
       playmaking: p.playmaking, rating: p.rating, position: p.position,
+      height: normHeight(p.height),
     }));
-    const { error } = await supabase.from("players").upsert(rows);
-    if (!error) localStorage.setItem("bball_il_ts", new Date().toISOString());
-    return !error;
+    // delete players that were removed locally
+    const { data: existing, error: e1 } = await supabase.from("players").select("id");
+    if (e1) return false;
+    const keep = new Set(players.map(p => p.id));
+    const toDelete = existing.map(r => r.id).filter(id => !keep.has(id));
+    if (toDelete.length) {
+      const { error: e2 } = await supabase.from("players").delete().in("id", toDelete);
+      if (e2) return false;
+    }
+    if (rows.length) {
+      const { error: e3 } = await supabase.from("players").upsert(rows);
+      if (e3) return false;
+    }
+    localStorage.setItem("bball_il_ts", new Date().toISOString());
+    return true;
   },
   lastSaved: () => localStorage.getItem("bball_il_ts"),
 };
 
 const SEED = [
-  { id:1,  position:3.0, firstName:"ליאור",  lastName:"איבניצקי", present:true,  speed:7, shooting:6, playmaking:7, rating:7 },
-  { id:2,  position:3.0, firstName:"נתן",    lastName:"בוז'נה",   present:true,  speed:8, shooting:7, playmaking:6, rating:8 },
-  { id:3,  position:1.0, firstName:"נועם",   lastName:"בן חמו",   present:true,  speed:6, shooting:6, playmaking:5, rating:6 },
-  { id:4,  position:1.0, firstName:"עילי",   lastName:"ירחי",     present:true,  speed:7, shooting:8, playmaking:8, rating:8 },
-  { id:5,  position:2.0, firstName:"טל",     lastName:"דגן",      present:true,  speed:7, shooting:8, playmaking:7, rating:8 },
-  { id:6,  position:4.5, firstName:"ישי",    lastName:"טוכפלד",   present:true,  speed:7, shooting:6, playmaking:6, rating:7 },
-  { id:7,  position:2.0, firstName:"שמעון",  lastName:"חמיאס",    present:true,  speed:8, shooting:6, playmaking:7, rating:6 },
-  { id:8,  position:3.0, firstName:"רן",     lastName:"ברבי",     present:true,  speed:8, shooting:8, playmaking:7, rating:8 },
-  { id:9,  position:2.5, firstName:"מתן",    lastName:"ברון",     present:true,  speed:6, shooting:6, playmaking:6, rating:7 },
-  { id:10, position:1.0, firstName:"ארי",    lastName:"פולנדר",   present:true,  speed:5, shooting:5, playmaking:4, rating:4 },
-  { id:11, position:4.5, firstName:"מוחמד",  lastName:"ג'באלי",   present:true,  speed:5, shooting:5, playmaking:5, rating:5 },
-  { id:12, position:4.0, firstName:"יהב",    lastName:"קשת",      present:true,  speed:6, shooting:6, playmaking:6, rating:6 },
-  { id:13, position:2.0, firstName:"איתמר",  lastName:"תפילין",   present:true,  speed:4, shooting:4, playmaking:4, rating:4 },
-  { id:14, position:1.0, firstName:"הילל",   lastName:"לנסקי",    present:true,  speed:5, shooting:5, playmaking:4, rating:5 },
+  { id:1,  position:3.0, firstName:"ליאור",  lastName:"איבניצקי", present:true, height:"חצי גבוה",  speed:7, shooting:6, playmaking:7, rating:7 },
+  { id:2,  position:3.0, firstName:"נתן",    lastName:"בוז'נה",   present:true, height:"חצי גבוה",  speed:8, shooting:7, playmaking:6, rating:8 },
+  { id:3,  position:1.0, firstName:"נועם",   lastName:"בן חמו",   present:true, height:"נמוך",  speed:6, shooting:6, playmaking:5, rating:6 },
+  { id:4,  position:1.0, firstName:"עילי",   lastName:"ירחי",     present:true, height:"נמוך",  speed:7, shooting:8, playmaking:8, rating:8 },
+  { id:5,  position:2.0, firstName:"טל",     lastName:"דגן",      present:true, height:"חצי גבוה",  speed:7, shooting:8, playmaking:7, rating:8 },
+  { id:6,  position:4.5, firstName:"ישי",    lastName:"טוכפלד",   present:true, height:"גבוה",  speed:7, shooting:6, playmaking:6, rating:7 },
+  { id:7,  position:2.0, firstName:"שמעון",  lastName:"חמיאס",    present:true, height:"חצי גבוה",  speed:8, shooting:6, playmaking:7, rating:6 },
+  { id:8,  position:3.0, firstName:"רן",     lastName:"ברבי",     present:true, height:"חצי גבוה",  speed:8, shooting:8, playmaking:7, rating:8 },
+  { id:9,  position:2.5, firstName:"מתן",    lastName:"ברון",     present:true, height:"חצי גבוה",  speed:6, shooting:6, playmaking:6, rating:7 },
+  { id:10, position:1.0, firstName:"ארי",    lastName:"פולנדר",   present:true, height:"נמוך",  speed:5, shooting:5, playmaking:4, rating:4 },
+  { id:11, position:4.5, firstName:"מוחמד",  lastName:"ג'באלי",   present:true, height:"גבוה",  speed:5, shooting:5, playmaking:5, rating:5 },
+  { id:12, position:4.0, firstName:"יהב",    lastName:"קשת",      present:true, height:"גבוה",  speed:6, shooting:6, playmaking:6, rating:6 },
+  { id:13, position:2.0, firstName:"איתמר",  lastName:"תפילין",   present:true, height:"נמוך",  speed:4, shooting:4, playmaking:4, rating:4 },
+  { id:14, position:1.0, firstName:"הילל",   lastName:"לנסקי",    present:true, height:"נמוך",  speed:5, shooting:5, playmaking:4, rating:5 },
 ];
 
 const IcoSave = () => (
@@ -77,15 +96,36 @@ const IcoClose = () => (
 
 const CRITERIA_KEY = { "ציון משוקלל": "rating", "קליעה": "shooting", "מהירות": "speed" };
 
-function snakeDraft(sorted, numTeams, startDir) {
-  const teams = Array.from({ length: numTeams }, (_, i) => ({ id: i + 1, players: [] }));
-  sorted.forEach((p, i) => {
-    const round = Math.floor(i / numTeams);
-    const pos = i % numTeams;
-    const fwd = (round + startDir) % 2 === 0;
-    const idx = fwd ? pos : numTeams - 1 - pos;
-    if (idx < numTeams) teams[idx].players.push(p);
-  });
+function snakeDraft(sorted, numTeams, startDir, balanceHeight = false) {
+  const teams = Array.from({ length: numTeams }, (_, i) => ({ id: i + 1, players: [], tallCount: 0 }));
+
+  if (balanceHeight) {
+    // First assign tall players evenly, then fill rest with snake
+    const tall = sorted.filter(p => p.height === "גבוה");
+    const rest = sorted.filter(p => p.height !== "גבוה");
+    tall.forEach((p, i) => {
+      const round = Math.floor(i / numTeams);
+      const pos = i % numTeams;
+      const fwd = (round + startDir) % 2 === 0;
+      const idx = fwd ? pos : numTeams - 1 - pos;
+      if (idx < numTeams) { teams[idx].players.push(p); teams[idx].tallCount++; }
+    });
+    rest.forEach((p, i) => {
+      const round = Math.floor(i / numTeams);
+      const pos = i % numTeams;
+      const fwd = (round + (tall.length % (2 * numTeams) >= numTeams ? 1 : 0) + startDir) % 2 === 0;
+      const idx = fwd ? pos : numTeams - 1 - pos;
+      if (idx < numTeams) teams[idx].players.push(p);
+    });
+  } else {
+    sorted.forEach((p, i) => {
+      const round = Math.floor(i / numTeams);
+      const pos = i % numTeams;
+      const fwd = (round + startDir) % 2 === 0;
+      const idx = fwd ? pos : numTeams - 1 - pos;
+      if (idx < numTeams) teams[idx].players.push(p);
+    });
+  }
   return teams;
 }
 
@@ -104,14 +144,15 @@ function generateTwoOptions(present, teamSize, criteria) {
   const sorted = [...present].sort((a, b) => (key === "rating" ? weightedScore(b) - weightedScore(a) : b[key] - a[key]));
   const numTeams = Math.floor(sorted.length / teamSize);
   if (numTeams < 2) return null;
-  const opt1 = snakeDraft(sorted, numTeams, 0).map(t => calcTeam(t, key, teamSize));
+  const balanceH = teamSize >= 4;
+  const opt1 = snakeDraft(sorted, numTeams, 0, balanceH).map(t => calcTeam(t, key, teamSize));
   const shuffled = [...sorted];
   for (let i = 0; i < shuffled.length - 1; i++) {
     if (shuffled[i][key] === shuffled[i + 1][key]) {
       [shuffled[i], shuffled[i + 1]] = [shuffled[i + 1], shuffled[i]];
     }
   }
-  const opt2 = snakeDraft(shuffled, numTeams, 1).map(t => calcTeam(t, key, teamSize));
+  const opt2 = snakeDraft(shuffled, numTeams, 1, balanceH).map(t => calcTeam(t, key, teamSize));
   return [opt1, opt2];
 }
 
@@ -130,16 +171,24 @@ function generateFullSquadOptions(present) {
     const five = [players[a], players[b], players[c], players[d], players[e]];
     const posTotal = five.reduce((s, p) => s + p.position, 0);
     if (posTotal < 12 || posTotal > 14) continue;
+    const tallCount = five.filter(p => p.height === "גבוה").length;
+    if (tallCount < 1) continue;
     const k = keyOf(five.map(p => p.id));
     if (!seen.has(k)) { seen.add(k); candidates.push(five); }
   }
   if (candidates.length === 0) return null;
-  candidates.sort((a, b) => {
-    const diff = b.reduce((s, p) => s + weightedScore(p), 0) - a.reduce((s, p) => s + weightedScore(p), 0);
-    if (diff !== 0) return diff;
+  // Filter to fives with at least 1 tall player
+  const withTall = candidates.filter(f => f.some(p => p.height === "גבוה"));
+  const pool = withTall.length >= 4 ? withTall : candidates;
+
+  pool.sort((a, b) => {
+    const tallDiff = b.filter(p => p.height === "גבוה").length - a.filter(p => p.height === "גבוה").length;
+    if (tallDiff !== 0) return tallDiff;
+    const scoreDiff = b.reduce((s, p) => s + weightedScore(p), 0) - a.reduce((s, p) => s + weightedScore(p), 0);
+    if (scoreDiff !== 0) return scoreDiff;
     return b.reduce((s, p) => s + p.position, 0) - a.reduce((s, p) => s + p.position, 0);
   });
-  const chosen = candidates.slice(0, 6);
+  const chosen = pool.slice(0, 6);
   return chosen.map((five, i) => ({
     id: i + 1,
     players: [...five].sort((a, b) => b.position - a.position),
@@ -200,7 +249,7 @@ function Dots({ value, max = 10, color = "bg-orange-400" }) {
   );
 }
 
-const BLANK = { firstName: "", lastName: "", shooting: 5, speed: 5, playmaking: 5, rating: 6, position: 3.0 };
+const BLANK = { firstName: "", lastName: "", shooting: 5, speed: 5, playmaking: 5, rating: 6, position: 3.0, height: "חצי גבוה" };
 
 function PlayerModal({ player, onClose, onSave }) {
   const [f, setF] = useState(player || BLANK);
@@ -236,6 +285,15 @@ function PlayerModal({ player, onClose, onSave }) {
             ))}
           </div>
           <div>
+            <label className="text-xs text-white/40 uppercase tracking-wider block mb-1">גובה</label>
+            <select className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70"
+              value={f.height} onChange={e => s("height", e.target.value)}>
+              <option style={{background:"#1f2937",color:"white"}} value="גבוה">גבוה</option>
+              <option style={{background:"#1f2937",color:"white"}} value="חצי גבוה">חצי גבוה</option>
+              <option style={{background:"#1f2937",color:"white"}} value="נמוך">נמוך</option>
+            </select>
+          </div>
+          <div>
             <label className="text-xs text-white/40 uppercase tracking-wider block mb-1">ניקוד עמדה</label>
             <select className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70"
               value={f.position} onChange={e => s("position", +e.target.value)}>
@@ -267,12 +325,38 @@ export default function App() {
   const [players, setPlayers] = useState(SEED);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    storage.load().then(data => {
-      if (data) setPlayers(data);
+  const loadedOk = useRef(false);   // never save before a successful load
+  const dirty = useRef(false);      // local edits not yet saved
+  const saving = useRef(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const refresh = useCallback(async (initial = false) => {
+    if (!initial && (dirty.current || saving.current)) return;
+    const res = await storage.load();
+    if (!res.ok) {
+      if (initial) setErrorMsg("לא ניתן להתחבר לשרת. השינויים לא יישמרו עד שהחיבור יחזור (" + res.error + ")");
       setLoading(false);
-    });
+      return;
+    }
+    if (res.data.length === 0 && initial) {
+      loadedOk.current = true; // empty DB: first save will seed it
+      setPlayers([...SEED]);
+    } else if (res.data.length > 0) {
+      loadedOk.current = true;
+      skipNext.current = true;
+      setPlayers(res.data);
+    }
+    setErrorMsg(e => e.startsWith("לא ניתן") ? "" : e);
+    setLoading(false);
   }, []);
+
+  useEffect(() => {
+    refresh(true);
+    const onVis = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onVis);
+    const iv = setInterval(() => refresh(), 30000);
+    return () => { document.removeEventListener("visibilitychange", onVis); clearInterval(iv); };
+  }, [refresh]);
   const [tab, setTab] = useState("roster");
   const [teamSize, setTeamSize] = useState(5);
   const [criteria, setCriteria] = useState("ציון משוקלל");
@@ -282,22 +366,30 @@ export default function App() {
   const [modal, setModal] = useState(null);
   const [lastSaved, setLastSaved] = useState(storage.lastSaved());
   const [syncMsg, setSyncMsg] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
-  const isFirstLoad = useRef(true);
+  const skipNext = useRef(false);
 
   useEffect(() => {
-    if (isFirstLoad.current) { isFirstLoad.current = false; return; }
+    if (skipNext.current) { skipNext.current = false; return; }
+    if (!loadedOk.current) return;
+    dirty.current = true;
     const timer = setTimeout(async () => {
+      saving.current = true;
       const ok = await storage.save(players);
-      if (ok) setLastSaved(new Date().toISOString());
+      saving.current = false;
+      if (ok) { dirty.current = false; setLastSaved(new Date().toISOString()); setErrorMsg(e => e.startsWith("השמירה") ? "" : e); }
+      else setErrorMsg("השמירה נכשלה - בדוק חיבור ולחץ סנכרן");
     }, 1000);
     return () => clearTimeout(timer);
   }, [players]);
 
   const handleSync = useCallback(async () => {
+    if (!loadedOk.current) { setSyncMsg("אין חיבור"); setTimeout(() => setSyncMsg(""), 2500); return; }
     setSyncMsg("שומר...");
+    saving.current = true;
     const ok = await storage.save(players);
+    saving.current = false;
     if (ok) {
+      dirty.current = false;
       setLastSaved(new Date().toISOString());
       setSyncMsg("סונכרן");
     } else {
@@ -360,7 +452,7 @@ export default function App() {
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 flex items-center justify-center text-2xl">
-              "🏀"
+              🏀
             </div>
             <div>
               <div className="text-sm font-black tracking-tight leading-none">מנהל קבוצות</div>
@@ -416,7 +508,7 @@ export default function App() {
                 </button>
                 <button onClick={handleGenerateFull}
                   className="flex-1 h-9 rounded-lg bg-white/8 border border-white/15 hover:bg-white/12 text-white/70 text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-1.5">
-                  "🏀" כל הנבחרת
+                  🏀 כל הנבחרת
                 </button>
               </div>
               <div className="flex gap-2 items-center">
@@ -437,7 +529,7 @@ export default function App() {
 
             {errorMsg && (
               <div className="rounded-xl px-4 py-2.5 text-sm font-semibold text-red-300 border border-red-500/30 flex items-center justify-between" style={{ background: "rgba(239,68,68,0.1)" }}>
-                "⚠️ "{errorMsg}
+                ⚠️ {errorMsg}
                 <button onClick={() => setErrorMsg("")} className="text-red-400/60 hover:text-red-300 text-xs mr-2">x</button>
               </div>
             )}
@@ -472,9 +564,14 @@ export default function App() {
                     {p.present ? "V" : ""}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-sm">{p.firstName} {p.lastName}</div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm">{p.firstName} {p.lastName}</span>
+                      <span className={"text-xs px-1.5 py-0.5 rounded font-bold " + (p.height === "גבוה" ? "bg-blue-500/20 text-blue-300" : p.height === "חצי גבוה" ? "bg-cyan-500/20 text-cyan-300" : "bg-white/8 text-white/40")}>{p.height}</span>
+                    </div>
+                    </div>
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-white/45">
-                      <span>"🏀" {p.shooting}</span>
+                      <span>🏀 {p.shooting}</span>
                       <span>⚡ {p.speed}</span>
                       <span>🧠 {p.playmaking}</span>
                     </div>
@@ -501,7 +598,7 @@ export default function App() {
           <div className="space-y-5">
             {!options ? (
               <div className="text-center py-20 space-y-4">
-                <div className="text-6xl">"⚡"</div>
+                <div className="text-6xl">⚡</div>
                 <div className="text-white/40 text-sm leading-relaxed">טרם חולקו קבוצות.<br />עבור לרשימת השחקנים ולחץ "חלק לקבוצות".</div>
                 <button onClick={() => setTab("roster")} className="mt-2 px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-sm font-bold transition-all active:scale-95 shadow-lg shadow-orange-500/30">
                   לרשימת השחקנים
@@ -568,7 +665,10 @@ export default function App() {
                           <div className="divide-y divide-white/5">
                             {five.players.map(p => (
                               <div key={p.id} className="flex items-center justify-between px-3 py-1.5">
-                                <span className="text-xs font-semibold">{p.firstName} {p.lastName}</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-semibold">{p.firstName} {p.lastName}</span>
+                                  {p.height === "גבוה" && <span className="text-xs px-1 rounded bg-blue-500/20 text-blue-300 font-bold">ג</span>}
+                                </div>
                                 <span className="text-xs font-black text-orange-400">{p.position}</span>
                               </div>
                             ))}
@@ -596,6 +696,7 @@ export default function App() {
                                 </div>
                                 <div className="flex items-center justify-between text-xs text-white/50">
                                   <span>ציון כולל <span className="text-white font-bold">{team.ratingTotal}</span></span>
+                                  <span>גבוהים <span className="text-blue-300 font-bold">{team.players.filter(p => p.height === "גבוה").length}</span></span>
                                 </div>
                               </div>
                               <div className="divide-y divide-white/5">

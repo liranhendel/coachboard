@@ -350,7 +350,7 @@ function PlayerModal({ player, onClose, onSave }) {
   );
 }
 
-function Main({ onLogout }) {
+function Main() {
   const [players, setPlayers] = useState(SEED);
   const [loading, setLoading] = useState(true);
 
@@ -690,7 +690,6 @@ function Main({ onLogout }) {
               <button onClick={() => fileRef.current?.click()} className="flex-1 py-2 rounded-xl border border-white/15 text-white/50 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">שחזור מגיבוי</button>
               <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImport} />
             </div>
-            <button onClick={onLogout} className="w-full text-center text-xs text-white/25 hover:text-white/50 pb-2">התנתק</button>
           </div>
         )}
 
@@ -854,45 +853,5 @@ function Main({ onLogout }) {
 
 
 export default function App() {
-  const [session, setSession] = useState(undefined); // undefined = checking
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session || null));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, sess) => setSession(sess || null));
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  const login = async e => {
-    e.preventDefault();
-    setBusy(true); setErr("");
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
-    if (error) setErr("אימייל או סיסמה שגויים");
-  };
-
-  if (session === undefined) {
-    return <div dir="rtl" className="min-h-screen flex items-center justify-center text-white/60 text-sm" style={{ background: "#0b0f1a" }}>טוען...</div>;
-  }
-  if (!session) {
-    return (
-      <div dir="rtl" className="min-h-screen flex items-center justify-center p-4 text-white" style={{ background: "linear-gradient(160deg,#0b0f1a 0%,#0f1825 55%,#0b1320 100%)", fontFamily: "system-ui, sans-serif" }}>
-        <form onSubmit={login} className="w-full max-w-sm rounded-2xl border border-white/10 p-6 space-y-4" style={{ background: "linear-gradient(145deg,#181e2e,#0f1520)" }}>
-          <div className="text-center text-lg font-black">מנהל קבוצות</div>
-          <input type="email" dir="ltr" autoComplete="username" placeholder="אימייל" value={email} onChange={e => setEmail(e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70" />
-          <input type="password" dir="ltr" autoComplete="current-password" placeholder="סיסמה" value={password} onChange={e => setPassword(e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70" />
-          {err && <div className="text-red-300 text-xs">{err}</div>}
-          <button disabled={busy || !email || !password} className="w-full py-2.5 rounded-xl bg-orange-500 text-white text-sm font-bold disabled:bg-white/10 disabled:text-white/30">
-            {busy ? "מתחבר..." : "כניסה"}
-          </button>
-        </form>
-      </div>
-    );
-  }
-  return <Main onLogout={() => supabase.auth.signOut()} />;
+  return <Main />;
 }

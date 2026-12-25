@@ -94,35 +94,6 @@ const SEED = [
   { id:14, position:1.0, firstName:"הילל",   lastName:"לנסקי",    present:true, height:"נמוך",  speed:5, shooting:5, playmaking:4, rating:5 },
 ];
 
-const IcoSave = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-    <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
-    <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
-  </svg>
-);
-const IcoPlus = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
-    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-);
-const IcoEdit = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
-    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
-  </svg>
-);
-const IcoTrash = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
-    <path d="M10 11v6M14 11v6M9 6V4h6v2"/>
-  </svg>
-);
-const IcoClose = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4">
-    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-  </svg>
-);
-
 const CRITERIA_KEY = { "ציון משוקלל": "rating", "קליעה": "shooting", "מהירות": "speed" };
 
 function snakeDraft(sorted, numTeams, startDir, balanceHeight = false) {
@@ -246,59 +217,55 @@ function generateLevels(present, numLevels) {
   return groups;
 }
 
-const LEVEL_COLORS = [
-  { grad: "from-red-500/25 to-red-700/10",    border: "border-red-500/40",    dot: "bg-red-500",    name: "חזקים"    },
-  { grad: "from-amber-500/25 to-amber-700/10",border: "border-amber-500/40",  dot: "bg-amber-400",  name: "בינוניים" },
-  { grad: "from-blue-500/25 to-blue-700/10",  border: "border-blue-500/40",   dot: "bg-blue-400",   name: "חלשים"    },
-];
 
-const TEAM_COLORS = [
-  { grad: "from-blue-600/30 to-blue-800/15",     border: "border-blue-500/50",     dot: "bg-blue-500",   name: "כחולים" },
-  { grad: "from-slate-300/15 to-slate-100/5",    border: "border-slate-300/40",    dot: "bg-white",      name: "לבנים"  },
-  { grad: "from-orange-500/25 to-orange-700/10", border: "border-orange-500/40",   dot: "bg-orange-500", name: "קבוצה ג" },
-  { grad: "from-emerald-500/25 to-emerald-700/10", border: "border-emerald-500/40", dot: "bg-emerald-400", name: "קבוצה ד" },
-];
+const Svg = ({ children, size = 18, sw = 2, ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>{children}</svg>
+);
+const IcoBall = () => <Svg size={22} sw={1.8}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/></Svg>;
+const IcoEdit = () => <Svg size={17}><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></Svg>;
+const IcoTrash = () => <Svg size={16}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></Svg>;
+const IcoClose = () => <Svg size={18} sw={2.5}><path d="M18 6L6 18M6 6l12 12"/></Svg>;
+const IcoCheck = () => <Svg size={15} sw={3}><path d="M5 12.5l4.5 4.5L19 7.5"/></Svg>;
+const IcoPlayers = () => <Svg size={24}><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 010 5.6M18 14.3c1.8.8 3 2.7 3 4.7"/></Svg>;
+const IcoSplit = () => <Svg size={24}><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></Svg>;
+const IcoBookmark = ({ size = 24 }) => <Svg size={size}><path d="M6 3h12v18l-6-4-6 4z"/></Svg>;
+const IcoShare = () => <Svg><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></Svg>;
 
-const SQUAD_COLORS = [
-  { grad: "from-orange-500/20 to-orange-700/10",  border: "border-orange-500/35",  dot: "bg-orange-500", name: "חמישייה 1" },
-  { grad: "from-cyan-500/20 to-cyan-700/10",      border: "border-cyan-500/35",    dot: "bg-cyan-400",   name: "חמישייה 2" },
-  { grad: "from-violet-500/20 to-violet-700/10",  border: "border-violet-500/35",  dot: "bg-violet-400", name: "חמישייה 3" },
-  { grad: "from-emerald-500/20 to-emerald-700/10",border: "border-emerald-500/35", dot: "bg-emerald-400",name: "חמישייה 4" },
-  { grad: "from-rose-500/20 to-rose-700/10",      border: "border-rose-500/35",    dot: "bg-rose-400",   name: "חמישייה 5" },
-  { grad: "from-amber-500/20 to-amber-700/10",    border: "border-amber-500/35",   dot: "bg-amber-400",  name: "חמישייה 6" },
+// Team / level / squad card styles (blue + white palette)
+const TEAM_STYLES = [
+  { name: "כחולים",  head: "bg-[#1D4ED8] text-white", muted: "text-[#DCE8FF]", strong: "text-white", border: "border-[#CFE0FF]" },
+  { name: "לבנים",   head: "bg-white text-[#0B2A6F] border-b-2 border-[#1D4ED8]", muted: "text-[#556686]", strong: "text-[#0F1B3D]", border: "border-[#D5DEEF]" },
+  { name: "קבוצה ג", head: "bg-[#0B2A6F] text-white", muted: "text-[#C9D8F5]", strong: "text-white", border: "border-[#B6C6E8]" },
+  { name: "קבוצה ד", head: "bg-[#DCE8FF] text-[#0B2A6F]", muted: "text-[#33466E]", strong: "text-[#0F1B3D]", border: "border-[#CFE0FF]" },
 ];
+const LEVEL_NAMES = ["חזקים", "בינוניים", "חלשים"];
 
-function Dots({ value, max = 10, color = "bg-orange-400" }) {
-  return (
-    <div className="flex gap-0.5">
-      {Array.from({ length: max }).map((_, i) => (
-        <span key={i} className={"w-1.5 h-1.5 rounded-full " + (i < value ? color : "bg-white/12")} />
-      ))}
-    </div>
-  );
-}
+const chipOn  = "border border-[#1D4ED8] bg-[#EAF1FF] text-[#1D4ED8] font-bold";
+const chipOff = "border border-[#D5DEEF] bg-white text-[#33466E] font-semibold";
+const heightTag = h => h === "גבוה" ? "bg-[#1D4ED8] text-white" : h === "חצי גבוה" ? "bg-[#DCE8FF] text-[#1743B0]" : "bg-[#E8EDF6] text-[#4A5B7D]";
 
 const BLANK = { firstName: "", lastName: "", shooting: 5, speed: 5, playmaking: 5, rating: 6, position: 3.0, height: "חצי גבוה" };
 
-function PlayerModal({ player, onClose, onSave }) {
+function PlayerModal({ player, onClose, onSave, onDelete }) {
   const [f, setF] = useState(player || BLANK);
   const s = (k, v) => setF(p => ({ ...p, [k]: v }));
   const isEdit = !!player?.id;
   const valid = f.firstName.trim();
+  const field = "w-full bg-white border border-[#D5DEEF] rounded-xl px-3 py-2.5 text-[#0F1B3D] text-sm focus:outline-none focus:border-[#1D4ED8]";
+  const lbl = "text-xs font-semibold text-[#556686] block mb-1";
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.8)", backdropFilter: "blur(8px)" }}>
-      <div dir="rtl" className="w-full max-w-sm rounded-2xl border border-white/10 overflow-hidden" style={{ background: "linear-gradient(145deg,#181e2e,#0f1520)" }}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/8">
-          <h2 className="font-bold text-sm text-white uppercase tracking-wide">{isEdit ? "עריכת שחקן" : "הוספת שחקן"}</h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white transition-colors"><IcoClose /></button>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ background: "rgba(11,42,111,0.45)" }}>
+      <div dir="rtl" className="w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E1E8F5]">
+          <h2 className="font-extrabold text-base text-[#0B2A6F]">{isEdit ? "עריכת שחקן" : "הוספת שחקן"}</h2>
+          <button onClick={onClose} aria-label="סגירה" className="w-9 h-9 flex items-center justify-center rounded-xl text-[#556686] hover:bg-[#F1F5FD]"><IcoClose /></button>
         </div>
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             {[["שם פרטי","firstName"],["שם משפחה","lastName"]].map(([label,key]) => (
               <div key={key}>
-                <label className="text-xs text-white/40 uppercase tracking-wider block mb-1">{label}</label>
-                <input className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70"
-                  value={f[key]} onChange={e => s(key, e.target.value)} placeholder={label} />
+                <label className={lbl}>{label}</label>
+                <input className={field} value={f[key]} onChange={e => s(key, e.target.value)} placeholder={label} />
               </div>
             ))}
           </div>
@@ -306,42 +273,36 @@ function PlayerModal({ player, onClose, onSave }) {
             {[["קליעה","shooting",10],["מהירות","speed",10],["הובלת כדור","playmaking",10],["הערכה כללית","rating",10]].map(([label,key,max]) => (
               <div key={key}>
                 <div className="flex justify-between mb-1">
-                  <label className="text-xs text-white/40 uppercase tracking-wider">{label}</label>
-                  <span className="text-xs font-bold text-orange-400">{f[key]}/{max}</span>
+                  <label className="text-xs font-semibold text-[#556686]">{label}</label>
+                  <span className="text-xs font-extrabold text-[#1D4ED8]">{f[key]}/{max}</span>
                 </div>
-                <input type="range" min={1} max={max} value={f[key]} onChange={e => s(key, +e.target.value)} className="w-full accent-orange-500 cursor-pointer" />
+                <input type="range" min={1} max={max} value={f[key]} onChange={e => s(key, +e.target.value)} className="w-full accent-[#1D4ED8] cursor-pointer" />
               </div>
             ))}
           </div>
           <div>
-            <label className="text-xs text-white/40 uppercase tracking-wider block mb-1">גובה</label>
-            <select className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70"
-              value={f.height} onChange={e => s("height", e.target.value)}>
-              <option style={{background:"#1f2937",color:"white"}} value="גבוה">גבוה</option>
-              <option style={{background:"#1f2937",color:"white"}} value="חצי גבוה">חצי גבוה</option>
-              <option style={{background:"#1f2937",color:"white"}} value="נמוך">נמוך</option>
-            </select>
+            <label className={lbl}>גובה</label>
+            <div className="flex gap-2">
+              {HEIGHTS.map(h => (
+                <button key={h} type="button" onClick={() => s("height", h)}
+                  className={"flex-1 h-10 rounded-xl text-sm " + (f.height === h ? chipOn : chipOff)}>{h}</button>
+              ))}
+            </div>
           </div>
           <div>
-            <label className="text-xs text-white/40 uppercase tracking-wider block mb-1">ניקוד עמדה</label>
-            <select className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-orange-500/70"
-              value={f.position} onChange={e => s("position", +e.target.value)}>
-              <option style={{background:"#1f2937",color:"white"}} value={1}>1.0</option>
-              <option style={{background:"#1f2937",color:"white"}} value={1.5}>1.5</option>
-              <option style={{background:"#1f2937",color:"white"}} value={2}>2.0</option>
-              <option style={{background:"#1f2937",color:"white"}} value={2.5}>2.5</option>
-              <option style={{background:"#1f2937",color:"white"}} value={3}>3.0</option>
-              <option style={{background:"#1f2937",color:"white"}} value={3.5}>3.5</option>
-              <option style={{background:"#1f2937",color:"white"}} value={4}>4.0</option>
-              <option style={{background:"#1f2937",color:"white"}} value={4.5}>4.5</option>
-              <option style={{background:"#1f2937",color:"white"}} value={5}>5.0</option>
+            <label className={lbl}>ניקוד עמדה</label>
+            <select className={field} value={f.position} onChange={e => s("position", +e.target.value)}>
+              {[1,1.5,2,2.5,3,3.5,4,4.5,5].map(v => <option key={v} value={v}>{v.toFixed(1)}</option>)}
             </select>
           </div>
         </div>
         <div className="px-5 pb-5 flex gap-2">
-          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-white/50 text-sm hover:bg-white/5 transition-colors">ביטול</button>
+          {isEdit && (
+            <button onClick={() => onDelete(f.id)} aria-label="מחיקת שחקן" className="h-11 w-11 flex items-center justify-center rounded-xl border border-[#F3C9C9] text-[#B42318] hover:bg-[#FEF2F2]"><IcoTrash /></button>
+          )}
+          <button onClick={onClose} className="flex-1 h-11 rounded-xl border border-[#D5DEEF] text-[#556686] text-sm font-semibold hover:bg-[#F1F5FD]">ביטול</button>
           <button onClick={() => valid && onSave(f)} disabled={!valid}
-            className={"flex-1 py-2.5 rounded-xl text-white text-sm font-bold transition-all " + (valid ? "bg-orange-500 hover:bg-orange-400 active:scale-95" : "bg-white/10 text-white/30 cursor-not-allowed")}>
+            className={"flex-1 h-11 rounded-xl text-sm font-bold transition-all " + (valid ? "bg-[#1D4ED8] text-white hover:bg-[#1A44BC] active:scale-95" : "bg-[#E8EDF6] text-[#9AA8C2] cursor-not-allowed")}>
             {isEdit ? "שמור שינויים" : "הוסף שחקן"}
           </button>
         </div>
@@ -531,218 +492,207 @@ function Main() {
 
   const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : "-";
 
+  const card = "bg-white border border-[#E1E8F5] rounded-2xl";
+  const statusText = status === "saving" ? "שומר..." : status === "pending" ? "ממתין לשמירה" : status === "error" ? "לא מסונכרן!" : !loadedOk.current ? "אין חיבור" : "מסונכרן" + (lastSaved ? " " + fmtTime(lastSaved) : "");
+  const statusBad = status === "error" || (!loadedOk.current && status !== "saving");
+
+  const savedList = splits.length > 0 ? (
+    <div className="space-y-2">
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-bold text-[#556686]">חלוקות שמורות</span>
+        <div className="flex-1 h-px bg-[#DCE5F5]" />
+      </div>
+      {splits.map(sp => (
+        <div key={sp.id} className={card + " flex items-center gap-3 px-3.5 py-3"}>
+          <button onClick={() => handleLoadSplit(sp)} className="flex items-center gap-3 flex-1 min-w-0 text-right">
+            <span className="w-9 h-9 rounded-xl bg-[#EAF1FF] text-[#1D4ED8] flex items-center justify-center flex-shrink-0"><IcoBookmark size={18} /></span>
+            <span className="min-w-0">
+              <span className="block text-[14.5px] font-bold truncate">{sp.name}</span>
+              <span className="block text-xs text-[#556686] mt-0.5">{sp.label}</span>
+            </span>
+          </button>
+          <button onClick={() => handleDeleteSplit(sp)} aria-label="מחיקת חלוקה" className="w-9 h-9 rounded-xl text-[#556686] hover:bg-[#FEF2F2] hover:text-[#B42318] flex items-center justify-center"><IcoTrash /></button>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div className="text-center text-sm text-[#556686] py-10">אין עדיין חלוקות שמורות.<br />חלק לקבוצות ולחץ "שמור חלוקה".</div>
+  );
+
+  const teamCard = (team, ti) => {
+    const col = TEAM_STYLES[ti % TEAM_STYLES.length];
+    return (
+      <div key={team.id} className={"bg-white border rounded-2xl overflow-hidden shadow-sm " + col.border}>
+        <div className={"px-3.5 py-3 " + col.head}>
+          <div className="font-extrabold text-[15px]">{col.name}</div>
+          <div className={"flex items-center justify-between text-xs mt-1 " + col.muted}>
+            <span>ציון כולל <b className={col.strong}>{team.ratingTotal}</b></span>
+            <span>גבוהים <b className={col.strong}>{team.players.filter(p => p.height === "גבוה").length}</b></span>
+          </div>
+        </div>
+        <div className="divide-y divide-[#EDF1F9]">
+          {team.players.map(p => (
+            <div key={p.id} className="flex items-center justify-between px-3.5 py-2.5">
+              <span className="text-[13.5px] font-semibold truncate">{p.firstName} {p.lastName}</span>
+              {p.height === "גבוה" && <span className="text-[10.5px] font-extrabold px-1.5 rounded bg-[#1D4ED8] text-white">ג</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div dir="rtl" className="min-h-screen text-white" style={{ background: "linear-gradient(160deg,#0b0f1a 0%,#0f1825 55%,#0b1320 100%)", fontFamily: "system-ui, sans-serif" }}>
+    <div dir="rtl" className="min-h-screen text-[#0F1B3D] bg-[#F3F6FC]" style={{ fontFamily: "'Heebo', system-ui, sans-serif" }}>
       {loading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: "rgba(11,15,26,0.95)" }}>
-          <div className="text-white/60 text-sm animate-pulse">טוען נתונים...</div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F3F6FC]">
+          <div className="text-[#556686] text-sm animate-pulse">טוען נתונים...</div>
         </div>
       )}
 
       {/* Header */}
-      <div className="sticky top-0 z-40 border-b border-white/8" style={{ background: "rgba(11,15,26,0.92)", backdropFilter: "blur(16px)" }}>
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 flex items-center justify-center text-2xl">
-              🏀
-            </div>
-            <div>
-              <div className="text-sm font-black tracking-tight leading-none">מנהל קבוצות</div>
-              <div className="text-xs text-white/40 leading-none mt-0.5">{presentCount} נוכחים מתוך {players.length}
-                {" · "}
-                {status === "saving" ? "שומר..." : status === "pending" ? "ממתין לשמירה" : status === "error" ? "לא מסונכרן!" : !loadedOk.current ? "אין חיבור" : "מסונכרן" + (lastSaved ? " " + fmtTime(lastSaved) : "")}
-              </div>
-            </div>
+      <div className="sticky top-0 z-40 bg-white border-b border-[#E1E8F5]">
+        <div className="max-w-2xl mx-auto px-4 py-3.5 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center flex-shrink-0"><IcoBall /></div>
+          <div className="flex-1 min-w-0">
+            <div className="text-lg font-extrabold text-[#0B2A6F] leading-tight">מנהל קבוצות</div>
+            <div className="text-[12.5px] text-[#556686] mt-0.5">{presentCount} נוכחים מתוך {players.length}</div>
           </div>
-          <button onClick={handleSync} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/6 border border-white/10 text-xs font-semibold hover:bg-white/10 transition-all active:scale-95">
-            <IcoSave />
-            {syncMsg || "סנכרן"}
+          <button onClick={handleSync} className={"flex items-center gap-2 h-9 px-3 rounded-full text-[12.5px] font-bold border active:scale-95 transition-all " + (statusBad ? "border-[#F3C9C9] bg-[#FEF2F2] text-[#B42318]" : "border-[#CFE0FF] bg-[#EAF1FF] text-[#1D4ED8]")}>
+            <span className={"w-2 h-2 rounded-full " + (statusBad ? "bg-[#B42318]" : "bg-[#1D4ED8]")} />
+            {syncMsg || statusText}
           </button>
-        </div>
-        <div className="max-w-2xl mx-auto px-4 pb-3 flex gap-1.5">
-          {[["roster","רשימת שחקנים"],["teams","קבוצות"]].map(([key, lbl]) => (
-            <button key={key} onClick={() => setTab(key)}
-              className={"flex-1 py-2 rounded-lg text-xs font-bold transition-all " + (tab === key ? "bg-orange-500 text-white shadow-lg shadow-orange-500/25" : "bg-white/5 text-white/50 hover:bg-white/8")}>
-              {lbl}
-            </button>
-          ))}
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-4">
+      <div className="max-w-2xl mx-auto px-4 pt-4 pb-28 space-y-3">
+
+        {errorMsg && (
+          <div className="rounded-xl px-4 py-2.5 text-sm font-semibold text-[#B42318] border border-[#F3C9C9] bg-[#FEF2F2] flex items-center justify-between gap-2">
+            <span>{errorMsg}</span>
+            <button onClick={() => setErrorMsg("")} aria-label="סגירה" className="text-[#B42318]/70 hover:text-[#B42318]"><IcoClose /></button>
+          </div>
+        )}
 
         {tab === "roster" && (
-          <div className="space-y-3">
-
-            {/* Generator strip */}
-            <div className="rounded-2xl border border-white/8 p-4 space-y-3" style={{ background: "rgba(255,165,0,0.04)" }}>
-              <div className="text-xs font-bold text-white/40 uppercase tracking-widest">הגדרות חלוקה</div>
-              <div className="flex flex-wrap gap-2 items-center">
-                <div className="flex gap-1">
+          <>
+            <div className={card + " p-4 space-y-3 shadow-[0_8px_24px_rgba(29,78,216,0.06)]"}>
+              <div className="text-[13px] font-bold text-[#556686]">חלוקה חדשה</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex gap-1.5">
                   {[3,4,5].map(n => (
                     <button key={n} onClick={() => setTeamSize(n)}
-                      className={"w-10 h-8 rounded-lg text-xs font-black transition-all " + (teamSize === n ? "bg-orange-500 text-white shadow-orange-500/30 shadow-md" : "bg-white/8 text-white/50 hover:bg-white/12")}>
+                      className={"h-9 min-w-[48px] rounded-[10px] text-[13px] " + (teamSize === n ? "border border-[#1D4ED8] bg-[#1D4ED8] text-white font-bold" : chipOff)}>
                       {n}x{n}
                     </button>
                   ))}
                 </div>
-                <div className="w-px h-5 bg-white/15 mx-1" />
-                <div className="flex gap-1 flex-wrap">
+                <div className="w-px h-5 bg-[#E1E8F5]" />
+                <div className="flex gap-1.5 flex-wrap">
                   {Object.keys(CRITERIA_KEY).map(c => (
                     <button key={c} onClick={() => setCriteria(c)}
-                      className={"px-3 h-8 rounded-lg text-xs font-bold transition-all " + (criteria === c ? "bg-cyan-500 text-white shadow-cyan-500/30 shadow-md" : "bg-white/8 text-white/50 hover:bg-white/12")}>
-                      {c}
-                    </button>
+                      className={"h-9 px-3 rounded-[10px] text-[13px] " + (criteria === c ? chipOn : chipOff)}>{c}</button>
                   ))}
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={handleGenerate}
-                  className="flex-1 h-9 rounded-lg bg-gradient-to-l from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white text-xs font-black transition-all active:scale-95 shadow-lg shadow-orange-500/30 flex items-center justify-center gap-1.5">
-                  חלק לקבוצות
-                </button>
-                <button onClick={handleGenerateFull}
-                  className="flex-1 h-9 rounded-lg bg-white/8 border border-white/15 hover:bg-white/12 text-white/70 text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-1.5">
-                  🏀 כל הנבחרת
-                </button>
+                <button onClick={handleGenerate} className="flex-1 h-[46px] rounded-xl bg-[#1D4ED8] hover:bg-[#1A44BC] text-white text-[15px] font-extrabold shadow-[0_6px_16px_rgba(29,78,216,0.28)] active:scale-95 transition-all">חלק לקבוצות</button>
+                <button onClick={handleGenerateFull} className="flex-1 h-[46px] rounded-xl border border-[#1D4ED8] bg-white text-[#1D4ED8] text-sm font-bold hover:bg-[#F3F7FF] active:scale-95 transition-all">כל הנבחרת</button>
               </div>
-              <div className="flex gap-2 items-center">
-                <div className="flex gap-1">
+              <div className="flex items-center gap-2 border-t border-[#EDF1F9] pt-3">
+                <span className="flex-1 text-[13px] font-semibold text-[#33466E]">חלוקה לפי רמות</span>
+                <div className="flex gap-1.5">
                   {[2, 3].map(n => (
                     <button key={n} onClick={() => setNumLevels(n)}
-                      className={"w-8 h-8 rounded-lg text-xs font-black transition-all " + (numLevels === n ? "bg-red-500 text-white shadow-md" : "bg-white/8 text-white/50 hover:bg-white/12")}>
-                      {n}
-                    </button>
+                      className={"w-10 h-9 rounded-[10px] text-[13px] " + (numLevels === n ? chipOn : chipOff)}>{n}</button>
                   ))}
                 </div>
-                <button onClick={handleGenerateLevels}
-                  className="flex-1 h-9 rounded-lg bg-gradient-to-l from-red-500 to-red-600 hover:from-red-400 hover:to-red-500 text-white text-xs font-black transition-all active:scale-95 shadow-lg shadow-red-500/20 flex items-center justify-center gap-1.5">
-                  חלק לפי רמות
-                </button>
+                <button onClick={handleGenerateLevels} className="h-9 px-4 rounded-[10px] bg-[#0B2A6F] text-white text-[13px] font-bold active:scale-95 transition-all">חלק</button>
               </div>
-            </div>
-
-            {errorMsg && (
-              <div className="rounded-xl px-4 py-2.5 text-sm font-semibold text-red-300 border border-red-500/30 flex items-center justify-between" style={{ background: "rgba(239,68,68,0.1)" }}>
-                ⚠️ {errorMsg}
-                <button onClick={() => setErrorMsg("")} className="text-red-400/60 hover:text-red-300 text-xs mr-2">x</button>
-              </div>
-            )}
-
-            <div className="flex items-center justify-between px-1">
-              <span className="text-xs text-white/40">סה"כ שחקנים: <span className="text-white font-bold">{players.length}</span></span>
-              <span className="text-xs text-white/40">נוכחים: <span className="text-green-400 font-bold">{presentCount}</span></span>
             </div>
 
             <div className="flex gap-2">
               <button onClick={() => setPlayers(ps => ps.map(p => ({ ...p, present: true })))}
-                className="flex-1 py-2 rounded-xl border border-green-500/30 text-green-400 text-xs font-bold hover:bg-green-500/10 transition-all active:scale-95">
-                סמן הכל נוכח
-              </button>
+                className="flex-1 h-10 rounded-xl border border-[#D5DEEF] bg-white text-[#1D4ED8] text-[13px] font-bold active:scale-95 transition-all">סמן הכל נוכח</button>
               <button onClick={() => setPlayers(ps => ps.map(p => ({ ...p, present: false })))}
-                className="flex-1 py-2 rounded-xl border border-white/15 text-white/40 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">
-                נקה הכל
-              </button>
+                className="flex-1 h-10 rounded-xl border border-[#D5DEEF] bg-white text-[#556686] text-[13px] font-semibold active:scale-95 transition-all">נקה הכל</button>
+              <button onClick={() => setModal("add")}
+                className="flex-1 h-10 rounded-xl border border-dashed border-[#9DB6EA] bg-[#F8FAFF] text-[#1D4ED8] text-[13px] font-bold active:scale-95 transition-all">+ שחקן</button>
             </div>
 
-            <button onClick={() => setModal("add")}
-              className="w-full py-2.5 rounded-xl border border-dashed border-white/20 text-white/40 text-sm hover:border-orange-500/50 hover:text-orange-400 transition-all flex items-center justify-center gap-2">
-              <IcoPlus /> הוסף שחקן
-            </button>
+            <div className="flex justify-between text-[12.5px] text-[#556686] px-0.5">
+              <span>סה"כ שחקנים: <b className="text-[#0F1B3D]">{players.length}</b></span>
+              <span>נוכחים: <b className="text-[#1D4ED8]">{presentCount}</b></span>
+            </div>
 
-            {[...players].sort((a, b) => a.position - b.position).map(p => (
-              <div key={p.id} onClick={() => togglePresent(p.id)}
-                className={"rounded-xl border transition-all cursor-pointer select-none " + (p.present ? "border-white/10" : "border-white/5 opacity-45")}
-                style={{ background: p.present ? "rgba(255,255,255,0.038)" : "rgba(255,255,255,0.012)" }}>
-                <div className="flex items-center gap-3 p-3">
-                  <div className={"flex-shrink-0 w-9 h-9 rounded-full border-2 flex items-center justify-center text-sm font-black transition-all " + (p.present ? "bg-green-500 border-green-400 shadow-md shadow-green-500/35 text-white" : "bg-transparent border-white/20 text-white/15")}>
-                    {p.present ? "V" : ""}
-                  </div>
+            <div className={card + " overflow-hidden divide-y divide-[#EDF1F9]"}>
+              {[...players].sort((a, b) => a.position - b.position).map(p => (
+                <div key={p.id} onClick={() => togglePresent(p.id)}
+                  className={"flex items-center gap-2.5 px-3 py-2 cursor-pointer select-none transition-opacity " + (p.present ? "" : "opacity-60")}>
+                  {p.present
+                    ? <div className="w-[26px] h-[26px] rounded-full bg-[#1D4ED8] text-white flex items-center justify-center flex-shrink-0"><IcoCheck /></div>
+                    : <div className="w-[26px] h-[26px] rounded-full border-2 border-[#C9D5EC] flex-shrink-0" />}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm">{p.firstName} {p.lastName}</span>
-                      <span className={"text-xs px-1.5 py-0.5 rounded font-bold " + (p.height === "גבוה" ? "bg-blue-500/20 text-blue-300" : p.height === "חצי גבוה" ? "bg-cyan-500/20 text-cyan-300" : "bg-white/8 text-white/40")}>{p.height}</span>
+                      <span className="text-[14.5px] font-bold leading-snug truncate">{p.firstName} {p.lastName}</span>
+                      <span className={"text-[10.5px] font-bold px-1.5 py-px rounded-md flex-shrink-0 " + heightTag(p.height)}>{p.height}</span>
                     </div>
-                    </div>
-                    <div className="flex items-center gap-3 mt-1.5 text-xs text-white/45">
-                      <span>🏀 {p.shooting}</span>
-                      <span>⚡ {p.speed}</span>
-                      <span>🧠 {p.playmaking}</span>
+                    <div className="text-[11.5px] text-[#556686] leading-snug">
+                      קליעה <b className="text-[#0F1B3D]">{p.shooting}</b> · מהירות <b className="text-[#0F1B3D]">{p.speed}</b> · הובלה <b className="text-[#0F1B3D]">{p.playmaking}</b>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                    <div className="text-center">
-                      <div className="text-2xl font-black text-orange-400 leading-none">{weightedScore(p)}</div>
-                      <div className="text-xs text-white/30 uppercase tracking-wider leading-none mt-0.5">ציון</div>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <button onClick={() => setModal(p)} className="p-1.5 rounded-lg bg-white/5 hover:bg-white/12 text-white/35 hover:text-white transition-all"><IcoEdit /></button>
-                      <button onClick={() => handleDelete(p.id)} className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/35 hover:text-red-400 transition-all"><IcoTrash /></button>
-                    </div>
-                  </div>
+                  <div className={"text-xl font-extrabold min-w-[34px] text-center " + (p.present ? "text-[#1D4ED8]" : "text-[#556686]")}>{weightedScore(p)}</div>
+                  <button onClick={e => { e.stopPropagation(); setModal(p); }} aria-label="עריכה"
+                    className="w-9 h-9 rounded-[10px] text-[#556686] hover:bg-[#F1F5FD] flex items-center justify-center"><IcoEdit /></button>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
 
-            <div className="flex gap-2 pt-2">
-              <button onClick={handleExport} className="flex-1 py-2 rounded-xl border border-white/15 text-white/50 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">גיבוי לקובץ</button>
-              <button onClick={() => fileRef.current?.click()} className="flex-1 py-2 rounded-xl border border-white/15 text-white/50 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">שחזור מגיבוי</button>
+            <div className="flex gap-2 pt-1">
+              <button onClick={handleExport} className="flex-1 h-10 rounded-xl border border-[#D5DEEF] bg-white text-[#556686] text-xs font-bold active:scale-95 transition-all">גיבוי לקובץ</button>
+              <button onClick={() => fileRef.current?.click()} className="flex-1 h-10 rounded-xl border border-[#D5DEEF] bg-white text-[#556686] text-xs font-bold active:scale-95 transition-all">שחזור מגיבוי</button>
               <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImport} />
             </div>
-          </div>
+          </>
         )}
 
         {tab === "teams" && (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {!options ? (
-              <div className="text-center py-20 space-y-4">
-                <div className="text-6xl">⚡</div>
-                <div className="text-white/40 text-sm leading-relaxed">טרם חולקו קבוצות.<br />עבור לרשימת השחקנים ולחץ "חלק לקבוצות".</div>
-                <button onClick={() => setTab("roster")} className="mt-2 px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-sm font-bold transition-all active:scale-95 shadow-lg shadow-orange-500/30">
-                  לרשימת השחקנים
-                </button>
+              <div className="text-center py-16 space-y-4">
+                <div className="mx-auto w-16 h-16 rounded-2xl bg-[#EAF1FF] text-[#1D4ED8] flex items-center justify-center"><IcoSplit /></div>
+                <div className="text-[#556686] text-sm leading-relaxed">טרם חולקו קבוצות.<br />עבור לרשימת השחקנים ולחץ "חלק לקבוצות".</div>
+                <button onClick={() => setTab("roster")} className="px-6 h-11 rounded-xl bg-[#1D4ED8] text-white text-sm font-bold active:scale-95 transition-all">לרשימת השחקנים</button>
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between">
-                  <div className="text-xs text-white/40">
-                    {optionMode === "full"
-                      ? "כל הנבחרת - חמישיות (ניקוד 12-14)"
-                      : optionMode === "levels"
-                      ? (numLevels + " רמות לפי ציון כללי")
-                      : (teamSize + " שחקנים - " + criteria)
-                    }
-                  </div>
-                  <button onClick={() => setOptions(null)} className="text-xs text-white/25 hover:text-white/50 transition-colors">נקה</button>
-                </div>
                 <div className="flex gap-2">
-                  <button onClick={handleShare} className="flex-1 py-2 rounded-xl border border-green-500/30 text-green-400 text-xs font-bold hover:bg-green-500/10 transition-all active:scale-95">שתף בוואטסאפ</button>
-                  <button onClick={handleSaveSplit} className="flex-1 py-2 rounded-xl border border-white/15 text-white/60 text-xs font-bold hover:bg-white/5 transition-all active:scale-95">שמור חלוקה</button>
+                  <button onClick={handleShare} className="flex-1 h-[42px] rounded-xl bg-[#1D4ED8] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-[0_6px_16px_rgba(29,78,216,0.25)] active:scale-95 transition-all"><IcoShare />שתף בוואטסאפ</button>
+                  <button onClick={handleSaveSplit} className="flex-1 h-[42px] rounded-xl border border-[#1D4ED8] bg-white text-[#1D4ED8] text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-all"><IcoBookmark size={18} />שמור חלוקה</button>
                 </div>
-                {splitMsg && <div className="text-center text-xs text-white/50">{splitMsg}</div>}
+                {splitMsg && <div className="text-center text-xs text-[#556686]">{splitMsg}</div>}
+                <div className="flex items-center justify-between">
+                  <div className="text-[13px] font-semibold text-[#556686]">
+                    {optionMode === "full" ? "כל הנבחרת - חמישיות (ניקוד 12-14)" : optionMode === "levels" ? (numLevels + " רמות לפי ציון כללי") : (teamSize + " שחקנים - " + criteria)}
+                  </div>
+                  <button onClick={() => setOptions(null)} className="text-xs font-semibold text-[#556686] hover:text-[#1D4ED8]">נקה</button>
+                </div>
 
                 {optionMode === "levels" ? (
                   <div className="space-y-3">
                     {options.map((group, i) => {
-                      const col = LEVEL_COLORS[i % LEVEL_COLORS.length];
+                      const col = TEAM_STYLES[i % TEAM_STYLES.length];
                       return (
-                        <div key={i} className={"rounded-xl border bg-gradient-to-b " + col.grad + " " + col.border + " overflow-hidden"}>
-                          <div className="px-4 py-2.5 border-b border-white/8 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className={"w-2.5 h-2.5 rounded-full " + col.dot} />
-                              <span className="font-black text-sm">{col.name}</span>
-                              <span className="text-xs text-white/40">{group.length} שחקנים</span>
-                            </div>
-                            <span className="text-xs text-white/40">
-                              ציון ממוצע <span className="text-white font-bold">{(group.reduce((s,p)=>s+weightedScore(p),0)/group.length).toFixed(2)}</span>
-                            </span>
+                        <div key={i} className={"bg-white border rounded-2xl overflow-hidden shadow-sm " + col.border}>
+                          <div className={"px-4 py-3 flex items-center justify-between " + col.head}>
+                            <div className="flex items-center gap-2"><span className="font-extrabold text-[15px]">{LEVEL_NAMES[i] || ("רמה " + (i + 1))}</span><span className={"text-xs " + col.muted}>{group.length} שחקנים</span></div>
+                            <span className={"text-xs " + col.muted}>ציון ממוצע <b className={col.strong}>{(group.reduce((a, p) => a + weightedScore(p), 0) / group.length).toFixed(2)}</b></span>
                           </div>
-                          <div className="divide-y divide-white/5">
+                          <div className="divide-y divide-[#EDF1F9]">
                             {group.map(p => (
-                              <div key={p.id} className="flex items-center justify-between px-4 py-2">
+                              <div key={p.id} className="flex items-center justify-between px-4 py-2.5">
                                 <span className="text-sm font-semibold">{p.firstName} {p.lastName}</span>
-                                <span className="text-lg font-black text-orange-400">{p.rating}</span>
+                                <span className="text-lg font-extrabold text-[#1D4ED8]">{p.rating}</span>
                               </div>
                             ))}
                           </div>
@@ -753,27 +703,24 @@ function Main() {
                 ) : optionMode === "full" ? (
                   <div className="grid grid-cols-2 gap-3">
                     {options.map((five, i) => {
-                      const col = SQUAD_COLORS[i % SQUAD_COLORS.length];
+                      const col = TEAM_STYLES[i % TEAM_STYLES.length];
                       return (
-                        <div key={five.id} className={"rounded-xl border bg-gradient-to-b " + col.grad + " " + col.border + " overflow-hidden"}>
-                          <div className="px-3 py-2 border-b border-white/8">
-                            <div className="flex items-center gap-1.5 mb-1">
-                              <span className={"w-2 h-2 rounded-full " + col.dot} />
-                              <span className="font-black text-xs">{col.name}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs text-white/50">
-                              <span>ציון כולל <span className="text-white font-bold">{five.ratingTotal}</span></span>
-                              <span>ניקוד <span className="text-orange-300 font-bold">{five.posTotal}</span></span>
+                        <div key={five.id} className={"bg-white border rounded-2xl overflow-hidden shadow-sm " + col.border}>
+                          <div className={"px-3.5 py-3 " + col.head}>
+                            <div className="font-extrabold text-[15px]">חמישייה {i + 1}</div>
+                            <div className={"flex items-center justify-between text-xs mt-1 " + col.muted}>
+                              <span>ציון כולל <b className={col.strong}>{five.ratingTotal}</b></span>
+                              <span>ניקוד <b className={col.strong}>{five.posTotal}</b></span>
                             </div>
                           </div>
-                          <div className="divide-y divide-white/5">
+                          <div className="divide-y divide-[#EDF1F9]">
                             {five.players.map(p => (
-                              <div key={p.id} className="flex items-center justify-between px-3 py-1.5">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-xs font-semibold">{p.firstName} {p.lastName}</span>
-                                  {p.height === "גבוה" && <span className="text-xs px-1 rounded bg-blue-500/20 text-blue-300 font-bold">ג</span>}
+                              <div key={p.id} className="flex items-center justify-between px-3.5 py-2.5">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="text-[13px] font-semibold truncate">{p.firstName} {p.lastName}</span>
+                                  {p.height === "גבוה" && <span className="text-[10.5px] font-extrabold px-1.5 rounded bg-[#1D4ED8] text-white">ג</span>}
                                 </div>
-                                <span className="text-xs font-black text-orange-400">{p.position}</span>
+                                <span className="text-xs font-extrabold text-[#1D4ED8]">{p.position}</span>
                               </div>
                             ))}
                           </div>
@@ -783,75 +730,58 @@ function Main() {
                   </div>
                 ) : (
                   options.map((teams, optIdx) => (
-                    <div key={optIdx} className="space-y-2">
-                      <div className="flex items-center gap-2 px-1">
-                        <span className="text-xs font-black text-white/60 uppercase tracking-widest">אפשרות {optIdx + 1}</span>
-                        <div className="flex-1 h-px bg-white/8" />
+                    <div key={optIdx} className="space-y-2.5">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[13px] font-extrabold text-[#0B2A6F]">אפשרות {optIdx + 1}</span>
+                        <div className="flex-1 h-px bg-[#DCE5F5]" />
                       </div>
-                      <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(" + teams.length + ", 1fr)" }}>
-                        {teams.map((team, ti) => {
-                          const col = TEAM_COLORS[ti % TEAM_COLORS.length];
-                          return (
-                            <div key={team.id} className={"rounded-xl border bg-gradient-to-b " + col.grad + " " + col.border + " overflow-hidden"}>
-                              <div className="px-3 py-2 border-b border-white/8">
-                                <div className="flex items-center gap-1.5 mb-1">
-                                  <span className={"w-2 h-2 rounded-full " + col.dot} />
-                                  <span className="font-black text-xs">{col.name}</span>
-                                </div>
-                                <div className="flex items-center justify-between text-xs text-white/50">
-                                  <span>ציון כולל <span className="text-white font-bold">{team.ratingTotal}</span></span>
-                                  <span>גבוהים <span className="text-blue-300 font-bold">{team.players.filter(p => p.height === "גבוה").length}</span></span>
-                                </div>
-                              </div>
-                              <div className="divide-y divide-white/5">
-                                {team.players.map(p => (
-                                  <div key={p.id} className="flex items-center justify-between px-3 py-1.5">
-                                    <span className="text-xs font-semibold truncate">{p.firstName} {p.lastName}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          );
-                        })}
+                      <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(" + teams.length + ", minmax(0, 1fr))" }}>
+                        {teams.map((team, ti) => teamCard(team, ti))}
                       </div>
                     </div>
                   ))
                 )}
               </>
             )}
-
-            {splits.length > 0 && (
-              <div className="space-y-2 pt-2">
-                <div className="text-xs font-bold text-white/40 uppercase tracking-widest">חלוקות שמורות</div>
-                {splits.map(sp => (
-                  <div key={sp.id} className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2" style={{ background: "rgba(255,255,255,0.038)" }}>
-                    <button onClick={() => handleLoadSplit(sp)} className="flex-1 text-right min-w-0">
-                      <div className="text-sm font-bold truncate">{sp.name}</div>
-                      <div className="text-xs text-white/35">{sp.label}</div>
-                    </button>
-                    <button onClick={() => handleDeleteSplit(sp)} className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/35 hover:text-red-400 transition-all"><IcoTrash /></button>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         )}
+
+        {tab === "saved" && savedList}
       </div>
 
+      {/* Bottom navigation */}
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E1E8F5]">
+        <div className="max-w-2xl mx-auto h-[72px] px-6 flex items-center justify-around">
+          {[["roster", "שחקנים", <IcoPlayers />], ["teams", "חלוקה", <IcoSplit />], ["saved", "שמורות", <IcoBookmark />]].map(([key, label, icon]) => (
+            <button key={key} onClick={() => setTab(key)}
+              className={"flex flex-col items-center gap-0.5 min-w-[64px] text-[11.5px] " + (tab === key ? "text-[#1D4ED8] font-bold" : "text-[#556686] font-semibold")}>
+              {icon}{label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
       {undo && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-xl border border-white/15 text-sm" style={{ background: "#181e2e" }}>
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 px-4 py-2.5 rounded-xl bg-[#0B2A6F] text-white text-sm shadow-xl">
           <span>{undo.player.firstName} {undo.player.lastName} נמחק</span>
-          <button onClick={handleUndo} className="font-bold text-orange-400">בטל</button>
+          <button onClick={handleUndo} className="font-extrabold text-[#9DC0FF]">בטל</button>
         </div>
       )}
 
       {modal === "add" && <PlayerModal onClose={() => setModal(null)} onSave={handleAdd} />}
-      {modal && modal !== "add" && <PlayerModal player={modal} onClose={() => setModal(null)} onSave={handleEdit} />}
+      {modal && modal !== "add" && <PlayerModal player={modal} onClose={() => setModal(null)} onSave={handleEdit} onDelete={id => { handleDelete(id); setModal(null); }} />}
     </div>
   );
 }
 
-
 export default function App() {
+  useEffect(() => {
+    if (!document.getElementById("heebo-font")) {
+      const l = document.createElement("link");
+      l.id = "heebo-font"; l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap";
+      document.head.appendChild(l);
+    }
+  }, []);
   return <Main />;
 }
